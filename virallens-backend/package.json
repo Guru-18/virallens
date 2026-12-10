@@ -1,0 +1,44 @@
+{
+  "name": "virallens-backend",
+  "version": "1.0.0",
+  "description": "ViralLens chat-with-your-documents API",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "prisma migrate deploy && tsx watch --env-file-if-exists=../.env src/index.ts",
+    "start": "prisma migrate deploy && tsx src/index.ts",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc -p .",
+    "test": "tsx --test test/*.test.ts",
+    "db:migrate": "prisma migrate deploy",
+    "db:new-migration": "prisma migrate dev --create-only"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jose": "^6.3.1",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "unpdf": "^3.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

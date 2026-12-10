@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.DS_Store
+npm-debug.log*
+
+# Prisma client is generated on install (postinstall)
+virallens-backend/src/generated/
+
+# Local docker-compose tweaks (e.g. exposing the DB for pgAdmin)
+docker-compose.override.yml

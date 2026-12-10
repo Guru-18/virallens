@@ -1,0 +1,45 @@
+# One command: `docker compose up --build`, then open http://localhost:3000
+# Needs ANTHROPIC_API_KEY and VOYAGE_API_KEY in .env (copy .env.example).
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: virallens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-virallens-local}
+      POSTGRES_DB: virallens
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U virallens -d virallens"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # Not published to the host: only the API can reach the database.
+
+  api:
+    build: ./virallens-backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://virallens:${POSTGRES_PASSWORD:-virallens-local}@db:5432/virallens
+      FRONTEND_ORIGIN: http://localhost:3000
+      PORT: "4000"
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./virallens-frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:

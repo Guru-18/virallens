@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Brand palette: deep navy ink with a warm orange accent. */
+@theme {
+  --color-ink-50: #f4f6fa;
+  --color-ink-100: #e8edf4;
+  --color-ink-200: #d3dbe7;
+  --color-ink-300: #aebbcf;
+  --color-ink-400: #8090a8;
+  --color-ink-500: #5d6d86;
+  --color-ink-600: #45546c;
+  --color-ink-700: #33415a;
+  --color-ink-800: #22304a;
+  --color-ink-900: #16233a;
+  --color-ink-950: #0e1828;
+
+  --color-accent-50: #fff5ec;
+  --color-accent-100: #ffe7d2;
+  --color-accent-200: #fccaa1;
+  --color-accent-400: #f0995a;
+  --color-accent-500: #e07a2f;
+  --color-accent-600: #c96520;
+  --color-accent-700: #a5501a;
+
+  --shadow-soft: 0 1px 2px rgb(22 35 58 / 0.04), 0 4px 16px rgb(22 35 58 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(22 35 58 / 0.05), 0 12px 32px rgb(22 35 58 / 0.10);
+}
+
+body {
+  background: var(--color-ink-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--color-accent-100);
+}
+
+/* Slim scrollbars inside panels. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-200) transparent;
+}
+.scroll-dark {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-700) transparent;
+}
+
+@keyframes pulse-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+.dot { animation: pulse-dot 1.2s infinite ease-in-out; }
+.dot:nth-child(2) { animation-delay: 0.15s; }
+.dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.25s ease-out both; }
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--color-accent-500);
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes indeterminate {
+  from { left: -35%; }
+  to { left: 100%; }
+}
+.indeterminate { animation: indeterminate 1.3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot, .rise, .caret::after, .indeterminate { animation: none; }
+}

@@ -1,0 +1,138 @@
+// Prisma schema for the ViralLens API.
+//
+// Prisma can't express some of what this app relies on, so those parts live as
+// hand-written SQL in prisma/migrations (keep them when generating new migrations):
+//   - the pgvector extension and chunks.embedding vector(1024) + its HNSW index
+//   - chunks.tsv as a GENERATED full-text column + its GIN index
+//   - documents_one_ready_per_family: a partial unique index (one live version per document)
+// Chunks are written and searched with raw SQL (see src/ingest/pipeline.ts and src/retrieve.ts).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email          String         @unique
+  passwordHash   String         @map("password_hash")
+  /// Embedded in every JWT; incrementing it (sign-out) invalidates all of the user's tokens.
+  sessionVersion Int            @default(0) @map("session_version")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  documents      Document[]
+  chunks         Chunk[]
+  conversations  Conversation[]
+
+  @@map("users")
+}
+
+/// processing -> ready -> superseded (when a newer version becomes ready); processing -> failed
+enum DocumentStatus {
+  processing
+  ready
+  failed
+  superseded
+}
+
+/// One row per uploaded version. Versions of the same document share familyId.
+model Document {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  familyId   String         @map("family_id") @db.Uuid
+  version    Int
+  filename   String
+  mimeType   String         @map("mime_type")
+  sizeBytes  Int            @map("size_bytes")
+  sha256     String
+  status     DocumentStatus
+  error      String?
+  warnings   Json           @default("[]")
+  pageCount  Int?           @map("page_count")
+  chunkCount Int?           @map("chunk_count")
+  summary    Json?
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  readyAt    DateTime?      @map("ready_at") @db.Timestamptz
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks     Chunk[]
+
+  @@unique([familyId, version])
+  @@index([userId])
+  @@map("documents")
+}
+
+model Chunk {
+  id         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentId String                      @map("document_id") @db.Uuid
+  userId     String                      @map("user_id") @db.Uuid
+  ord        Int
+  pageStart  Int                         @map("page_start")
+  pageEnd    Int                         @map("page_end")
+  content    String
+  embedding  Unsupported("vector(1024)")
+  tsv        Unsupported("tsvector")?
+  document   Document                    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([userId])
+  @@map("chunks")
+}
+
+model Conversation {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  title     String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("conversations")
+}
+
+enum MessageRole {
+  user
+  assistant
+}
+
+enum MessageKind {
+  question
+  answer
+  no_answer
+  redacted
+  error
+}
+
+model Message {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String          @map("conversation_id") @db.Uuid
+  role           MessageRole
+  kind           MessageKind
+  content        Json
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  conversation   Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sources        MessageSource[]
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// Which document versions an answer drew on (cited or only shown to the model),
+/// so deleting a document can also erase answers derived from it.
+model MessageSource {
+  messageId  String  @map("message_id") @db.Uuid
+  documentId String  @map("document_id") @db.Uuid
+  familyId   String  @map("family_id") @db.Uuid
+  message    Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, documentId])
+  @@index([documentId])
+  @@index([familyId])
+  @@map("message_sources")
+}
