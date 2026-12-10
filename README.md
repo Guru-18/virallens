@@ -32,7 +32,7 @@ docker compose up --build
 - **Documents.** Upload PDF, Word, text, Markdown or CSV files by dragging them onto the page. Each one gets a short summary, a list of its topics and some suggested questions. You can upload a newer version of a document, and answers switch to the new one. You can delete a document, or just an old version of it, and it's really gone.
 - **Questions and answers.** Answers appear word by word as they're written. Each claim has a small numbered marker; click it to see which document, page and version it came from, with the exact text quoted. You can also limit a question to certain documents.
 - **How hard it thinks.** Pick **Quick**, **Balanced** or **Thorough** before asking. Thorough reads more of your documents and thinks for longer, which helps with tables, comparisons and sums. While it thinks, you see a short summary of its reasoning, and afterwards you can open it with "Show reasoning".
-- **Honest gaps.** If your documents don't answer the question, you get "Not found in your documents", plus what it did find, never a guess.
+- **Honest gaps.** If your documents say nothing about the question, you get "Not found in your documents", plus what it did find, never a guess. If they cover the subject but not exactly what you asked (for example, you ask "how many join types are there?" and the document explains three without giving a total), you get what the documents do say, with sources, and a plain note about what they don't say.
 
 ## How it works
 
@@ -46,7 +46,7 @@ docker compose up --build
 1. **Search.** The app looks through your documents two ways at once: by meaning (using the fingerprints) and by exact words (useful for names, codes and clause numbers). It only searches your own documents, and only the latest version of each.
 2. **Pick the best passages.** Voyage scores how relevant each passage really is. Anything below a minimum score is thrown away. If nothing is left, the app says "Not found" straight away, without asking Claude at all.
 3. **Write the answer.** Claude gets only those passages, with strict instructions: answer only from them, show the source for every claim, copy numbers exactly, and say plainly when the answer isn't there. The Quick / Balanced / Thorough setting decides how many passages it gets (6, 8 or 12) and how long it thinks.
-4. **Check for "not found".** If Claude decides the passages don't answer the question, its reply is shown as "Not found in your documents", not dressed up as an answer.
+4. **Check for "not found".** If Claude decides the passages say nothing about the question, its reply is shown as "Not found in your documents", not dressed up as an answer. If they cover only part of it, Claude answers that part and says what's missing.
 
 **What it's built with**, for technical readers: Next.js and Tailwind for the website, Express and TypeScript for the server, PostgreSQL with pgvector for the database (through Prisma), Claude Opus 5.5 for answers, and Voyage AI for finding passages.
 
@@ -56,7 +56,7 @@ Each choice answers something early users told us.
 
 **"A wrong answer is worse than no answer, and I need to see where each answer came from."**
 - Every answer shows its sources: the file, page, version and the exact quoted text. The quotes come straight from your document, not retyped by the AI, so a source can't point to words that aren't there.
-- The app can refuse at three points. First, if no passage is relevant enough, it says "Not found" without asking Claude. Second, if Claude finds the passages don't really answer the question, the reply is shown as "Not found", not as an answer. Third, if an answer somehow has no sources at all, it's shown with a warning.
+- The app can refuse at three points. First, if no passage is relevant enough, it says "Not found" without asking Claude. Second, if Claude finds the passages say nothing about the question, the reply is shown as "Not found", not as an answer. Third, if an answer somehow has no sources at all, it's shown with a warning.
 - Claude is told to double-check every number against the passage it quotes, to read tables row by row, and to show its working for any sum or comparison.
 - The cost of this: sometimes it says "Not found" when a looser app would have given an answer. I chose that on purpose.
 

@@ -15,7 +15,7 @@ These come from what real users told us. Don't weaken them to make a job easier.
 1. **No answer is better than a wrong answer.** Answers may only use passages found in the user's documents, and must show their sources. Keep all three safety nets:
    - the minimum relevance score that throws away weak passages;
    - the "not found" path that skips Claude entirely when nothing relevant is found;
-   - the `[NOT_FOUND]` tag, which turns Claude's "the documents don't say" replies into `no_answer` messages.
+   - the `[NOT_FOUND]` tag, which turns Claude's "the documents don't say" replies into `no_answer` messages. The tag is only for when the documents say nothing about the subject. If they cover the subject but not in the exact form asked (a count, a total, a full list, a reason why), Claude must give a partial answer with sources and say what's missing. Don't loosen this into "answer anyway", and don't tighten it back into "not found whenever the exact fact is missing".
 
    Never let the AI answer from its own general knowledge.
 2. **Privacy.** Every database query that touches `documents`, `chunks`, `conversations` or `messages` must be limited to the signed-in user (`user_id`), either directly or through something the user owns. Check this in every review. Uploaded files are never saved to disk.
@@ -49,5 +49,6 @@ These come from what real users told us. Don't weaken them to make a job easier.
   - Test with a real document that has tables.
   - Ask a question it *can* answer, and check both the number and the source.
   - Ask one it *can't* answer. It must come back as `no_answer` ("Not found in your documents"), not as an answer.
+  - Ask one it can only partly answer (for example "how many X are there?" when the document lists some X but gives no total). It must come back as an answer with sources that says what the document doesn't state, not as `no_answer`.
 - **Changes to the website.** Look at the result in a browser, at desktop size and at phone width, not just the automatic checks.
 - **End-to-end tests** use a throwaway account, which you delete afterwards.
