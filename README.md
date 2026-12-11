@@ -117,10 +117,4 @@ Each choice answers something early users told us.
 - [`CLAUDE.md`](CLAUDE.md) is the rule book I gave the AI coding assistant: the product rules it must never break, how the code is organised, and what to check before saying something works.
 - [`docs/AI_SETUP.md`](docs/AI_SETUP.md) explains how the work was split between me and the AI, where the AI's instructions for answering live, and **where the AI got things wrong and how it was caught**. The main example: the AI wrote code that was meant to repeat table headings but silently never did; an automatic test built from the "PDFs full of tables" complaint caught it.
 
-## Demo video
-
-**Link:** _add the recording link here_
-
-What the demo shows: create an account → upload a PDF full of tables → ask a question about a number using Thorough (show the source, the quoted row and the reasoning) → ask something the document can't answer (show "Not found") → upload a newer version (show the answer change) → delete it (show the old answer disappear).
-
 **The decision I'd defend hardest: no answer is better than a wrong answer.** The app refuses at three separate points rather than letting a smooth-sounding but unsupported answer through. Sometimes it will say "Not found" where a looser app would have produced something plausible. But people use this for contracts, policies and reports. A clear "I don't know" costs them a minute; a confident wrong number can cost far more. And every answer it does give comes with the exact words it rests on, so anyone can check it in seconds.
